@@ -1,4 +1,5 @@
 
+
 import os
 import mysql.connector
 
@@ -11,5 +12,4 @@ def get_db_connection():
         database=os.environ.get("MYSQLDATABASE")
     )
     return db
-
 
