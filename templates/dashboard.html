@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>Inventory Management System</h1>
+    <a href="/logout">
+    <button type="button">Logout</button>
+</a>
+    <p class="subtitle">Welcome to your Dashboard</p>
+
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Total Products</h3>
+            <h2>{{ total_products }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Total Stock</h3>
+            <h2>{{ total_stock }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Stock In</h3>
+            <h2>{{ stock_in }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Stock Out</h3>
+            <h2>{{ stock_out }}</h2>
+        </div>
+
+    </div>
+
+    <div class="product-form">
+        <h2>Add New Product</h2>
+
+        <form action="/add_product" method="POST">
+            <input type="text" id="productName"
+                   name="product_name"
+                   placeholder="Product Name" required>
+
+            <input type="number" name="price"
+                   placeholder="Price" min="0" required>
+
+            <input type="number" name="stock"
+                   placeholder="Stock Quantity" min="0" required>
+
+            <button type="submit">Add Product</button>
+        </form>
+    </div>
+
+    <div class="section">
+        <h2>Product List</h2>
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search product..."
+               onkeyup="searchProduct()">
+
+        <table id="productsTable">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Action</th>
+            </tr>
+
+            {% for product in products %}
+            <tr>
+                <td>{{ product[0] }}</td>
+                <td>{{ product[1] }}</td>
+                <td>{{ product[2] }}</td>
+                <td>
+    {{ product[3] }}
+
+    {% if product[3] < 5 %}
+        <span style="color:red; font-weight:bold;">
+            Low Stock!
+        </span>
+    {% endif %}
+</td>
+
+                <td>
+                    <form action="/edit_product/{{ product[0] }}" method="POST">
+                        <input type="text" name="product_name"
+                               value="{{ product[1] }}" required>
+
+                        <input type="number" name="price"
+                               value="{{ product[2] }}" min="0" required>
+
+                        <button type="submit">Update</button>
+                    </form>
+
+                    <form action="/delete_product/{{ product[0] }}"
+                          method="POST"
+                          onsubmit="return confirmDelete();">
+
+                        <button type="submit" class="delete-btn">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Stock In</h2>
+
+        <form action="/stock_in" method="POST">
+            <input type="number" name="product_id"
+                   placeholder="Product ID" required>
+
+            <input type="number" name="quantity"
+                   placeholder="Enter Quantity" min="1" required>
+
+            <button type="submit">Add Stock</button>
+        </form>
+    </div>
+
+    <div class="section">
+        <h2>Stock Out</h2>
+
+        <form action="/stock_out" method="POST">
+            <input type="number" name="product_id"
+                   placeholder="Product ID" required>
+
+            <input type="number" name="quantity"
+                   placeholder="Enter Quantity" min="1" required>
+
+            <button type="submit">Remove Stock</button>
+        </form>
+    </div>
+
+    <div class="section">
+    <h2>Stock History</h2>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Product Name</th>
+            <th>Stock In</th>
+            <th>Stock Out</th>
+            <th>Date</th>
+        </tr>
+
+        {% for item in stock_history %}
+        <tr>
+            <td>{{ item[0] }}</td>
+            <td>{{ item[1] }}</td>
+            <td>{{ item[2] }}</td>
+            <td>{{ item[3] }}</td>
+            <td>{{ item[4] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
