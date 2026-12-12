@@ -1,2 +1,2 @@
 Flask
-mysql-connector-pythons
+mysql-connector-python
