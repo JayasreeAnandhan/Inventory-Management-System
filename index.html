@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Management System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5f2ff;color:#222}
+header{background:#230513;color:white;padding:20px;text-align:center}
+header h1{color:#d8b4fe;margin:0}
+.container{max-width:1100px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;
+box-shadow:0 2px 10px #ddd;margin-bottom:20px}
+input{padding:11px;border:1px solid #ccc;border-radius:6px;
+margin:5px;width:100%;max-width:250px}
+button{background:#6b21a8;color:white;border:0;padding:11px 17px;
+border-radius:6px;cursor:pointer;margin:5px}
+button:hover{background:#4c1d95}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{background:#f3e8ff;padding:20px;border-radius:10px;text-align:center}
+.stat h2{color:#6b21a8}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#6b21a8;color:white}
+#dashboard{display:none}
+#login{max-width:400px;margin:60px auto}
+.small{color:#777;font-size:13px}
+@media(max-width:600px){table{font-size:12px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Inventory Management System</h1>
+<p>Manage Products and Stock Easily</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="login">
+<h2>Admin Login</h2>
+<p class="small">Demo username: admin | Password: 1234</p>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="error" style="color:red"></p>
+</div>
+
+<div id="dashboard">
+<div class="card">
+<h2>Welcome to Dashboard</h2>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="stats">
+<div class="stat"><h2 id="total">3</h2>Total Products</div>
+<div class="stat"><h2 id="stock">65</h2>Total Stock</div>
+<div class="stat"><h2 id="stockIn">10</h2>Stock In</div>
+<div class="stat"><h2 id="stockOut">5</h2>Stock Out</div>
+</div>
+
+<div class="card">
+<h2>Add New Product</h2>
+<input id="productName" placeholder="Product Name">
+<input id="productPrice" type="number" placeholder="Price">
+<input id="productStock" type="number" placeholder="Quantity">
+<br>
+<button onclick="addProduct()">Add Product</button>
+</div>
+
+<div class="card">
+<h2>Product List</h2>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr><th>ID</th><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+</thead>
+<tbody id="productTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Stock Management</h2>
+<input id="stockId" type="number" placeholder="Product ID">
+<input id="quantity" type="number" placeholder="Quantity">
+<br>
+<button onclick="changeStock('in')">Stock In</button>
+<button onclick="changeStock('out')">Stock Out</button>
+<p class="small">Enter a product ID and quantity to update stock.</p>
+</div>
+
+<p class="small">This is an interactive sample demo. Data is temporary and is not connected to the original database.</p>
+</div>
+</div>
+
+<script>
+let products=[
+{id:1,name:"Computer",price:45000,stock:20},
+{id:2,name:"Laptop",price:55000,stock:25},
+{id:3,name:"Mobile",price:15000,stock:20}
+];
+
+let stockIn=10,stockOut=5;
+
+function login(){
+let u=document.getElementById("username").value;
+let p=document.getElementById("password").value;
+if(u==="admin" && p==="1234"){
+document.getElementById("login").style.display="none";
+document.getElementById("dashboard").style.display="block";
+render();
+}else{
+document.getElementById("error").textContent="Invalid username or password";
+}
+}
+
+function logout(){
+document.getElementById("dashboard").style.display="none";
+document.getElementById("login").style.display="block";
+}
+
+function render(){
+document.getElementById("total").textContent=products.length;
+document.getElementById("stock").textContent=
+products.reduce((sum,p)=>sum+p.stock,0);
+document.getElementById("stockIn").textContent=stockIn;
+document.getElementById("stockOut").textContent=stockOut;
+
+document.getElementById("productTable").innerHTML=products.map(p=>`
+<tr>
+<td>${p.id}</td>
+<td>${p.name}</td>
+<td>₹${p.price}</td>
+<td>${p.stock}</td>
+<td><button onclick="deleteProduct(${p.id})">Delete</button></td>
+</tr>`).join("");
+}
+
+function addProduct(){
+let name=document.getElementById("productName").value.trim();
+let price=Number(document.getElementById("productPrice").value);
+let stock=Number(document.getElementById("productStock").value);
+
+if(!name || price<=0 || !Number.isInteger(stock) || stock<0){
+alert("Enter valid product details");
+return;
+}
+
+products.push({
+id:products.length?Math.max(...products.map(p=>p.id))+1:1,
+name,price,stock
+});
+
+document.getElementById("productName").value="";
+document.getElementById("productPrice").value="";
+document.getElementById("productStock").value="";
+render();
+}
+
+function deleteProduct(id){
+products=products.filter(p=>p.id!==id);
+render();
+}
+
+function changeStock(type){
+let id=Number(document.getElementById("stockId").value);
+let qty=Number(document.getElementById("quantity").value);
+let product=products.find(p=>p.id===id);
+
+if(!product || !Number.isInteger(qty) || qty<=0){
+alert("Enter a valid Product ID and quantity");
+return;
+}
+
+if(type==="in"){
+product.stock+=qty;
+stockIn+=qty;
+}else{
+if(product.stock<qty){
+alert("Insufficient stock!");
+return;
+}
+product.stock-=qty;
+stockOut+=qty;
+}
+
+document.getElementById("stockId").value="";
+document.getElementById("quantity").value="";
+render();
+}
+
+</script>
+</body>
+</html>
